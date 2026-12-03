@@ -490,8 +490,8 @@ namespace BigTed
                     {
                         using (var gradient = new CGGradient(colorSpace, colors, locations))
                         {
-                            var center = new CGPoint(Bounds.Size.Width / 2, Bounds.Size.Height / 2);
-                            float radius = Math.Min((float)Bounds.Size.Width, (float)Bounds.Size.Height);
+                            var center = new CGPoint(Bounds.Size.Width / 2f, Bounds.Size.Height / 2f);
+                            float radius = MathF.Min((float)Bounds.Size.Width, (float)Bounds.Size.Height);
                             context.DrawRadialGradient(gradient, center, 0, center, radius, CGGradientDrawingOptions.DrawsAfterEndLocation);
                         }
                     }
@@ -795,7 +795,7 @@ namespace BigTed
 
         private void RegisterNotifications()
         {
-            _eventListeners ??= new List<NSObject>();
+            _eventListeners ??= [];
 
             if (!OperatingSystem.IsMacCatalystVersionAtLeast(13) && !OperatingSystem.IsIOSVersionAtLeast(11))
             {
@@ -878,15 +878,15 @@ namespace BigTed
                 switch (orientation)
                 {
                     case UIInterfaceOrientation.PortraitUpsideDown:
-                        rotateAngle = (float)Math.PI;
+                        rotateAngle = MathF.PI;
                         newCenter = new CGPoint(posX, orientationFrame.Size.Height - posY);
                         break;
                     case UIInterfaceOrientation.LandscapeLeft:
-                        rotateAngle = (float)(-Math.PI / 2.0f);
+                        rotateAngle = -MathF.PI / 2.0f;
                         newCenter = new CGPoint(posY, posX);
                         break;
                     case UIInterfaceOrientation.LandscapeRight:
-                        rotateAngle = (float)(Math.PI / 2.0f);
+                        rotateAngle = MathF.PI / 2.0f;
                         newCenter = new CGPoint(orientationFrame.Size.Height - posY, posX);
                         break;
                     default: // as UIInterfaceOrientationPortrait
@@ -1078,7 +1078,7 @@ namespace BigTed
             {
                 if (!string.IsNullOrEmpty(text) || !string.IsNullOrEmpty(cancelCaption))
                 {
-                    SpinnerView.Center = new CGPoint((float)Math.Ceiling(HudView.Bounds.Width / 2.0f) + 0.5f, 40.5f + indicatorExtra / 2f);
+                    SpinnerView.Center = new CGPoint(MathF.Ceiling((float)HudView.Bounds.Width / 2.0f) + 0.5f, 40.5f + indicatorExtra / 2f);
                     if (_progress > -1 && BackgroundRingLayer != null)
                     {
                         BackgroundRingLayer.Position = RingLayer.Position = new CGPoint(HudView.Bounds.Width / 2, 36f + indicatorExtra / 2f);
@@ -1086,7 +1086,7 @@ namespace BigTed
                 }
                 else
                 {
-                    SpinnerView.Center = new CGPoint((float)Math.Ceiling(HudView.Bounds.Width / 2.0f) + 0.5f, (float)Math.Ceiling(HudView.Bounds.Height / 2.0f) + 0.5f);
+                    SpinnerView.Center = new CGPoint(MathF.Ceiling((float)HudView.Bounds.Width / 2.0f) + 0.5f, MathF.Ceiling((float)HudView.Bounds.Height / 2.0f) + 0.5f);
                     if (_progress > -1 && BackgroundRingLayer != null)
                     {
                         BackgroundRingLayer.Position = RingLayer.Position = new CGPoint(HudView.Bounds.Width / 2, HudView.Bounds.Height / 2.0f + 0.5f);
