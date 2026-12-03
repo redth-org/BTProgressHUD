@@ -17,6 +17,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using CoreAnimation;
 using CoreGraphics;
 using Foundation;
@@ -140,20 +141,31 @@ namespace BigTed
 
         public bool IsVisible => Alpha == 1;
 
-        static Dictionary<NativeHandle, ProgressHUD> windowHuds = new();
+        static readonly ConditionalWeakTable<UIWindow, ProgressHUD> windowHuds = [];
 
         public static ProgressHUD? For(UIWindow? window)
         {
+            if (window == null)
+                return null;
+
             ProgressHUD? hud = null;
 
-            window?.InvokeOnMainThread(() =>
+            obj.InvokeOnMainThread(() =>
             {
-                var handle = window.Handle;
+                try
+                {
+                    if (window.Handle == NativeHandle.Zero)
+                    {
+                        windowHuds.Remove(window);
+                        return;
+                    }
 
-                if (!windowHuds.ContainsKey(handle))
-                    windowHuds[handle] = new ProgressHUD(window);
-
-                hud = windowHuds[handle];
+                    hud = windowHuds.GetValue(window, static currentWindow => new ProgressHUD(currentWindow));
+                }
+                catch (ObjectDisposedException)
+                {
+                    windowHuds.Remove(window);
+                }
             });
 
             return hud;
