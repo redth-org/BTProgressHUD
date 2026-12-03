@@ -21,7 +21,7 @@ jobs:
     steps:
     - name: Download specific artifact
       if: ${{ github.event.inputs.runId > 0 }}
-      uses: dawidd6/action-download-artifact@v6
+      uses: dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309 # v28
       with:
         workflow: build.yml
         # run_id can't be combined with branch/commit/pr in this action
@@ -31,7 +31,7 @@ jobs:
     # also cover that case; otherwise neither download step runs and there is nothing to push.
     - name: Download latest artifact
       if: ${{ !(github.event.inputs.runId > 0) }}
-      uses: dawidd6/action-download-artifact@v6
+      uses: dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309 # v28
       with:
         workflow: build.yml
         branch: main
