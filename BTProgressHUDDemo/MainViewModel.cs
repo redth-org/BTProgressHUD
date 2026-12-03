@@ -132,7 +132,10 @@ namespace BTProgressHUDDemo2
                     ProgressHUDAppearance.HudToastBackgroundColor = UIColor.Blue;
                 }, false),
                 Create("Reset Customization", ProgressHUDAppearance.ResetToDefaults, false),
-                Create("GH117 ObjectDisposeException", async () => {
+                Create("GH117 ObjectDisposeException", async () =>
+                {
+                    var appWindow = GetActiveWindow();
+
                     try 
                     {
                         // Test 1: Immediate disposal after show
@@ -142,6 +145,7 @@ namespace BTProgressHUDDemo2
                         window1.MakeKeyAndVisible();
                         BTProgressHUD.Show(window1, "Test 1");
                         window1.Dispose();
+                        appWindow.MakeKeyAndVisible();
                         await Task.Delay(100);
                         BTProgressHUD.Dismiss(window1);
                         
@@ -155,6 +159,7 @@ namespace BTProgressHUDDemo2
                         BTProgressHUD.Dismiss(window2);
                         await Task.Delay(150); // Half way through 0.3s animation
                         window2.Dispose();
+                        appWindow.MakeKeyAndVisible();
                         await Task.Delay(200); // Let animation complete
                         
                         // Test 3: Rapid show/dismiss/dispose cycles
@@ -169,6 +174,7 @@ namespace BTProgressHUDDemo2
                             BTProgressHUD.Dismiss(window);
                             await Task.Delay(25);
                             window.Dispose();
+                            appWindow.MakeKeyAndVisible();
                             await Task.Delay(25);
                         }
                         
@@ -182,6 +188,7 @@ namespace BTProgressHUDDemo2
                         GC.Collect();
                         GC.WaitForPendingFinalizers();
                         GC.Collect();
+                        appWindow.MakeKeyAndVisible();
                         await Task.Delay(100);
                         // This might cause issues when dismiss tries to access the collected window
                         
@@ -198,12 +205,26 @@ namespace BTProgressHUDDemo2
                         Console.WriteLine($"Other exception: {ex.GetType().Name}: {ex.Message}");
                         Console.WriteLine($"Stack trace: {ex.StackTrace}");
                     }
+                    finally
+                    {
+                        appWindow.MakeKeyAndVisible();
+                    }
                 }, false)
             ];
         }
 
 
         public CommandItem[] Items { get; }
+
+        static UIWindow GetActiveWindow()
+        {
+            var windowScene = UIApplication.SharedApplication.ConnectedScenes
+                .OfType<UIWindowScene>()
+                .First(scene => scene.ActivationState == UISceneActivationState.ForegroundActive);
+
+            return windowScene.KeyWindow
+                ?? windowScene.Windows.First(window => window.WindowLevel == UIWindowLevel.Normal);
+        }
 
         static UIWindow CreateWindow()
         {
@@ -213,6 +234,28 @@ namespace BTProgressHUDDemo2
 
             return new UIWindow(windowScene);
         }
+
+        CommandItem Create(string text, Func<Task> action, bool timedKill) => new CommandItem(
+            text,
+            colors[Random.Shared.Next(colors.Length)],
+            new Command(async () =>
+                {
+                    try
+                    {
+                        await action();
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(ex);
+                    }
+
+                    if (timedKill)
+                    {
+                        KillAfter();
+                    }
+                }
+            )
+        );
 
         CommandItem Create(string text, Action action, bool timedKill) => new CommandItem(
             text,
