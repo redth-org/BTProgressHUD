@@ -137,7 +137,7 @@ namespace BTProgressHUDDemo2
                     {
                         // Test 1: Immediate disposal after show
                         Console.WriteLine("Test 1: Immediate disposal after show");
-                        var window1 = new UIWindow(UIScreen.MainScreen.Bounds);
+                        var window1 = CreateWindow();
                         window1.RootViewController = new UIViewController();
                         window1.MakeKeyAndVisible();
                         BTProgressHUD.Show(window1, "Test 1");
@@ -147,7 +147,7 @@ namespace BTProgressHUDDemo2
                         
                         // Test 2: Disposal during dismiss animation
                         Console.WriteLine("Test 2: Disposal during dismiss animation");
-                        var window2 = new UIWindow(UIScreen.MainScreen.Bounds);
+                        var window2 = CreateWindow();
                         window2.RootViewController = new UIViewController();
                         window2.MakeKeyAndVisible();
                         BTProgressHUD.Show(window2, "Test 2");
@@ -161,7 +161,7 @@ namespace BTProgressHUDDemo2
                         Console.WriteLine("Test 3: Rapid cycles");
                         for (int i = 0; i < 5; i++)
                         {
-                            var window = new UIWindow(UIScreen.MainScreen.Bounds);
+                            var window = CreateWindow();
                             window.RootViewController = new UIViewController();
                             window.MakeKeyAndVisible();
                             BTProgressHUD.Show(window, $"Rapid {i}");
@@ -174,7 +174,7 @@ namespace BTProgressHUDDemo2
                         
                         // Test 4: Force garbage collection
                         Console.WriteLine("Test 4: Force GC");
-                        var window4 = new UIWindow(UIScreen.MainScreen.Bounds);
+                        var window4 = CreateWindow();
                         window4.RootViewController = new UIViewController();
                         window4.MakeKeyAndVisible();
                         BTProgressHUD.Show(window4, "GC Test");
@@ -204,6 +204,15 @@ namespace BTProgressHUDDemo2
 
 
         public CommandItem[] Items { get; }
+
+        static UIWindow CreateWindow()
+        {
+            var windowScene = UIApplication.SharedApplication.ConnectedScenes
+                .OfType<UIWindowScene>()
+                .First(scene => scene.ActivationState == UISceneActivationState.ForegroundActive);
+
+            return new UIWindow(windowScene);
+        }
 
         CommandItem Create(string text, Action action, bool timedKill) => new CommandItem(
             text,
